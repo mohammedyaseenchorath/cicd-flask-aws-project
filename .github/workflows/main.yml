@@ -2,25 +2,25 @@ name: CI/CD Pipeline
 
 on:
   push:
-    branches: [ "main" ]
+    branches:
+      - main
 
 jobs:
-  build:
-    runs-on: ubuntu-latest
+  deploy:
+    runs-on: self-hosted
 
     steps:
-    - name: Checkout code
-      uses: actions/checkout@v3
+      - name: Pull latest code
+        run: |
+          cd ~/cicd-flask-aws-project
+          git pull origin main
 
-    - name: Set up Python
-      uses: actions/setup-python@v4
-      with:
-        python-version: "3.10"
+      - name: Install dependencies
+        run: |
+          cd ~/cicd-flask-aws-project
+          source venv/bin/activate
+          pip install -r requirements.txt
 
-    - name: Install dependencies
-      run: |
-        pip install -r requirements.txt
-
-    - name: Run application
-      run: |
-        python app.py
+      - name: Restart service
+        run: |
+          sudo systemctl restart flaskapp
